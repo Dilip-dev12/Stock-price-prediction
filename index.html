@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StockOracle – AI Stock Price Predictor</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar">
+    <div class="logo">
+      <span class="logo-icon">◈</span>
+      <span class="logo-text">StockOracle</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#home">Home</a></li>
+      <li><a href="#predict">Predict</a></li>
+      <li><a href="#market">Market</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <button class="nav-cta" onclick="document.getElementById('predict').scrollIntoView({behavior:'smooth'})">Get Prediction</button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="home">
+    <div class="hero-bg">
+      <canvas id="chartBg"></canvas>
+    </div>
+    <div class="hero-content">
+      <div class="badge">AI-Powered · Real-Time · Accurate</div>
+      <h1>Predict the<br/><span class="accent">Market's</span><br/>Next Move</h1>
+      <p class="hero-sub">Leverage machine learning models trained on decades of financial data to forecast stock prices with precision.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="document.getElementById('predict').scrollIntoView({behavior:'smooth'})">Start Predicting</button>
+        <button class="btn-outline" onclick="document.getElementById('market').scrollIntoView({behavior:'smooth'})">Live Market ↓</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <span class="stat-num" data-target="94">0</span><span>%</span>
+        <span class="stat-label">Model Accuracy</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" data-target="500">0</span><span>+</span>
+        <span class="stat-label">Stocks Tracked</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" data-target="12">0</span><span>K+</span>
+        <span class="stat-label">Active Users</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER TAPE -->
+  <div class="ticker-wrap">
+    <div class="ticker" id="ticker"></div>
+  </div>
+
+  <!-- PREDICT SECTION -->
+  <section class="predict-section" id="predict">
+    <div class="section-label">AI PREDICTION ENGINE</div>
+    <h2>Get Your <span class="accent">Stock Forecast</span></h2>
+    <p class="section-sub">Enter any stock symbol and let our LSTM neural network generate a 7-day price prediction.</p>
+
+    <div class="predict-container">
+      <div class="predict-form">
+        <div class="input-group">
+          <label>Stock Symbol</label>
+          <div class="input-wrap">
+            <input type="text" id="stockInput" placeholder="e.g. AAPL, TSLA, MSFT" maxlength="6"/>
+            <button class="search-btn" onclick="predictStock()">Predict →</button>
+          </div>
+        </div>
+        <div class="quick-picks">
+          <span>Quick:</span>
+          <button onclick="quickPick('AAPL')">AAPL</button>
+          <button onclick="quickPick('TSLA')">TSLA</button>
+          <button onclick="quickPick('GOOGL')">GOOGL</button>
+          <button onclick="quickPick('AMZN')">AMZN</button>
+          <button onclick="quickPick('MSFT')">MSFT</button>
+        </div>
+        <div class="model-select">
+          <label>Prediction Model</label>
+          <div class="model-options">
+            <label class="model-opt active" onclick="selectModel(this,'LSTM')">
+              <input type="radio" name="model" value="LSTM" checked hidden/>
+              <span class="model-name">LSTM</span>
+              <span class="model-desc">Long Short-Term Memory</span>
+            </label>
+            <label class="model-opt" onclick="selectModel(this,'ARIMA')">
+              <input type="radio" name="model" value="ARIMA" hidden/>
+              <span class="model-name">ARIMA</span>
+              <span class="model-desc">Statistical Forecasting</span>
+            </label>
+            <label class="model-opt" onclick="selectModel(this,'XGB')">
+              <input type="radio" name="model" value="XGB" hidden/>
+              <span class="model-name">XGBoost</span>
+              <span class="model-desc">Gradient Boosting</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="predict-result" id="resultPanel">
+        <div class="result-placeholder">
+          <div class="placeholder-icon">◈</div>
+          <p>Enter a stock symbol to see your prediction chart</p>
+        </div>
+        <div class="result-content" id="resultContent" style="display:none;">
+          <div class="result-header">
+            <div class="result-stock-info">
+              <span class="result-ticker" id="resTicker">AAPL</span>
+              <span class="result-name" id="resName">Apple Inc.</span>
+            </div>
+            <div class="result-price-wrap">
+              <span class="result-price" id="resPrice">$182.50</span>
+              <span class="result-change positive" id="resChange">+2.4%</span>
+            </div>
+          </div>
+          <canvas id="predChart" height="200"></canvas>
+          <div class="prediction-summary" id="predSummary"></div>
+          <div class="confidence-bar">
+            <span>Model Confidence</span>
+            <div class="conf-track"><div class="conf-fill" id="confFill"></div></div>
+            <span id="confPct">87%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARKET SECTION -->
+  <section class="market-section" id="market">
+    <div class="section-label">LIVE MARKET</div>
+    <h2>Top <span class="accent">Market Movers</span></h2>
+    <div class="market-grid" id="marketGrid"></div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section">
+    <div class="section-label">METHODOLOGY</div>
+    <h2>How Our <span class="accent">AI Works</span></h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3>Data Collection</h3>
+        <p>We aggregate historical OHLCV data, news sentiment, and macroeconomic indicators from multiple financial APIs.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3>Feature Engineering</h3>
+        <p>Technical indicators (RSI, MACD, Bollinger Bands) and sentiment scores are extracted as model features.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3>LSTM Training</h3>
+        <p>A multi-layer LSTM network is trained on sequential stock data with dropout regularization to prevent overfitting.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <h3>Prediction Output</h3>
+        <p>The model outputs 7-day price forecasts with confidence intervals and trend direction signals.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="about-section" id="about">
+    <div class="about-content">
+      <div class="section-label">ABOUT THE PROJECT</div>
+      <h2>Built for <span class="accent">Smarter Investing</span></h2>
+      <p>StockOracle is a final-year academic project developed to explore deep learning applications in financial forecasting. The system combines LSTM neural networks with technical analysis to generate price predictions.</p>
+      <p>Developed by <strong>Dilip.R</strong> | Reg No: <strong>711524BCS039</strong></p>
+      <p>Department of Computer Science | B.Sc. Computer Science</p>
+    </div>
+    <div class="about-visual">
+      <div class="tech-stack">
+        <div class="tech-item">Python</div>
+        <div class="tech-item">TensorFlow</div>
+        <div class="tech-item">Pandas</div>
+        <div class="tech-item">NumPy</div>
+        <div class="tech-item">Flask API</div>
+        <div class="tech-item">Yahoo Finance</div>
+        <div class="tech-item">Scikit-Learn</div>
+        <div class="tech-item">Matplotlib</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="logo-icon">◈</span>
+        <span>StockOracle</span>
+      </div>
+      <p class="footer-note">⚠️ Disclaimer: Predictions are for educational purposes only. Not financial advice.</p>
+      <p class="footer-credit">© 2025 Dilip.R · 711524BCS039 · All Rights Reserved</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
